@@ -1214,6 +1214,11 @@ function mgrWiring(){
   });
   on('mgrPush','click',function(){ cfgPush(); toast('بيرفع الإعدادات...'); });
   on('copyTeamLink','click',function(){ copyText(teamLinkUrl()); });
+  on('copyGs','click',function(){
+    var g=$('gsCode'); if(!g) return;
+    var v=$('gsCodeView'); if(v){ v.classList.remove('hide'); v.textContent=g.textContent.trim(); }
+    copyText(g.textContent.trim());
+  });
   on('mAdd','click',function(){
     var kind=MP.mKind||'d';
     var n=addToList(MP.listRep, kind, (($('mPaste')||{}).value||''));
