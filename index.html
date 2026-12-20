@@ -366,7 +366,7 @@ function pendingPlanDay(){
   return '';
 }
 function payloadOf(v){
-  return { id:v.id, d:v.d, sameDay:(monthKey(v.c)===v.d), rep:v.rep, type:v.type, name:v.name,
+  return { id:v.id, d:v.d, sameDay:(ymd(new Date(v.c))===v.d), rep:v.rep, type:v.type, name:v.name,
            clinic:(v.area||''), spec:(v.spec||''), kind:v.kind, prod:(v.prod||[]),
            req:reqLabel(v.req), next:(v.next||''), appt:(v.appt?1:0),
            quality:(isQuality(v)?1:0), note:(v.note||'') };
@@ -697,7 +697,7 @@ function monthStats(mk){
     if(isQuality(v)) quality++;
     if(v.next) agreed++;
     if(v.appt) kept++;
-    if(monthKey(v.c)===v.d) same++;
+    if(ymd(new Date(v.c))===v.d) same++;
   });
   return {visits:vs.length, unique:Object.keys(uniq).length, tier1:tier1, quality:quality,
           agreed:agreed, kept:kept, sameDay:same, apptPct: agreed?kept/agreed:0, samePct: vs.length?same/vs.length:0};
@@ -811,7 +811,7 @@ function csv(){
   var head=['التاريخ','يوم التسجيل','المندوب','النوع','الاسم','التصنيف','نوع الزيارة','المنتجات','اللي اتطلب','ميعاد الجاي','ميعاد متفق عليه','جودة','ملاحظة'];
   var rows=[head.join(',')];
   (ST.visits||[]).slice().sort(function(a,b){return a.d.localeCompare(b.d);}).forEach(function(v){
-    var cells=[v.d, monthKey(v.c)===v.d?'نفس اليوم':'متأخر', v.rep, v.type==='d'?'دكتور':(v.type==='a'?'حساب':'صيدلية'),
+    var cells=[v.d, ymd(new Date(v.c))===v.d?'نفس اليوم':'متأخر', v.rep, v.type==='d'?'دكتور':(v.type==='a'?'حساب':'صيدلية'),
       v.name, v.meta, v.kind, (v.prod||[]).join(' / '), reqLabel(v.req), v.next, v.appt?'أيوه':'لأ',
       isQuality(v)?'جودة':'عادية', v.note];
     rows.push(cells.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)? '"'+c.replace(/"/g,'""')+'"' : c; }).join(','));
