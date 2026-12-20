@@ -155,6 +155,7 @@ a.ghost{display:block;text-align:center;text-decoration:none;line-height:1.4;bac
       <input id="sTeam" type="text" placeholder="مثال: فريق القاهرة" autocomplete="off">
       <label class="fld">أسماء المناديب — كل اسم في سطر</label>
       <textarea id="sReps" placeholder="مثال:&#10;محمود علي&#10;سارة حسن"></textarea>
+      <div class="muted" style="margin-top:6px">لو رجعت للخطوة دي وغيّرت اسم مندوب، قائمته بتبدأ من جديد — الإضافة والمسح بعد كده من تاب «القوائم».</div>
       <label class="fld">هدف الزيارات الشهري للمندوب (اختياري)</label>
       <input id="sTarget" type="number" inputmode="numeric" min="0" placeholder="مثال: 144" dir="ltr">
       <label class="fld">المنتجات اللي بتتكلموا فيها (اختياري) — كل منتج في سطر</label>
@@ -173,18 +174,18 @@ a.ghost{display:block;text-align:center;text-decoration:none;line-height:1.4;bac
       <div class="muted" style="margin-top:10px">نوع البلوك اللي لصقته:</div>
       <div class="chips" id="sKindChips" style="margin-top:8px"></div>
       <button class="primary" id="sAdd">أضف للقائمة</button>
-      <button class="ghost" id="sSkip">تخطّى القوائم دلوقتي</button>
+      <button class="ghost" id="sSkip">خلصت القوائم — التالي</button>
       <button class="ghost" id="sBack1">رجوع</button>
     </div>
 
     <div class="card hide" id="setup3">
-      <h2>الشيت بتاعك (اختياري دلوقتي)</h2>
-      <div class="muted">التطبيق بيشتغل من غير شيت. لو عايز الزيارات تروح لشيت جوجل بتاعك، اعمل النسخة من اللينك ده وبعدها الصق لينك السكريبت هنا.</div>
+      <h2>اربط الشيت بتاعك</h2>
+      <div class="muted">دي الخطوة اللي بتوصّل زيارات المناديب بشيت جوجل بتاعك. اعمل نسخة من القالب، شغّل السكريبت مرة واحدة، والصق اللينك هنا.</div>
       <a class="ghost" id="sTplLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">افتح شيت القالب</a>
       <label class="fld">لينك السكريبت (بينتهي بـ /exec)</label>
       <input id="sExec" type="text" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" autocomplete="off" spellcheck="false">
       <button class="primary" id="sFinish">خلّص الإعداد وابدأ</button>
-      <div class="muted" style="margin-top:8px">تقدر تربط الشيت بعدين من تاب «الإعداد».</div>
+      <div class="warnbox" style="margin-top:10px">لو كمّلت من غير الشيت، كل مندوب زياراته هتفضل على موبايله لوحده وانت مش هتشوفها. لو مش قادر دلوقتي، اربطه من تاب «الإعداد» قبل ما تبعت اللينك للمناديب.</div>
     </div>
   </section>
 
@@ -1133,7 +1134,7 @@ function renderSetupStep(){
   var h=$('setupHint');
   if(h) h.textContent = MP.step===1 ? 'اكتب اسمك واسم الفريق وأسماء المناديب، كل اسم في سطر.'
     : MP.step===2 ? 'الصق قائمة كل مندوب. تقدر تكمّل القوائم بعدين من تاب «القوائم».'
-    : 'الشيت اختياري دلوقتي. لو ربطته، الزيارات هتترحّل لشيت جوجل بتاعك.';
+    : 'اربط الشيت دلوقتي عشان زيارات المناديب توصلك. من غيره كل زيارة بتفضل على موبايل صاحبها.';
   if(MP.step===2) renderSetup2();
   if(MP.step===3 && TEMPLATE_URL){ var a=$('sTplLink'); if(a) a.href=TEMPLATE_URL; }
 }
