@@ -963,6 +963,46 @@ function cfgPush(){
     .catch(function(){ mgrState('الإعدادات محفوظة على الجهاز، بس مش عارف يوصل للشيت.'); });
 }
 function mgrState(msg){ var e=$('mgrSyncState'); if(e) e.textContent=msg; }
+
+// يفحص لينك السكريبت ويقول السبب الحقيقي بأي كلام مفهوم
+function testConn(url, out){
+  out = out || function(m){ mgrState(m); };
+  var u = String(url||'').trim();
+  if(!u){ out('الصق لينك السكريبت الأول — هو اللي بينتهي بـ /exec.'); return; }
+  if(u.indexOf('http')!==0){ out('اللينك لازم يبدأ بـ https:// — انسخه من نافذة الـ Deploy زي ما هو.'); return; }
+  if(u.indexOf('/exec')<0){ out('اللينك ده مش لينك Web app. اللي محتاجه هو اللي بينتهي بـ /exec (مش /dev).'); return; }
+  out('بختبر الاتصال...');
+  fetch(u + (u.indexOf('?')>=0?'&':'?') + 'config=1')
+    .then(function(r){
+      if(r.status===401||r.status===403||r.status===404){
+        out('السكريبت رد بـ '+r.status+'. غالبًا «Who has access» مش متظبط على Anyone، أو اللينك مش بتاع Web app. راجع خطوة الـ Deploy.');
+        return null;
+      }
+      return r.text().then(function(t){ return t; });
+    })
+    .then(function(t){
+      if(t===null) return;
+      t=String(t||'').trim();
+      if(t.charAt(0)!=='{'){
+        out('الرد جه صفحة ويب مش بيانات. ده بيحصل لما الصلاحية تكون «Anyone with Google account» أو لما الويب اب ميبقاش منشور. اختار Who has access: Anyone وبعدها Deploy من جديد.');
+        return;
+      }
+      var j=null;
+      try{ j=JSON.parse(t); }catch(e){ out('الرد مش مفهوم. اتأكد إن اللي في Apps Script هو كود القالب بالظبط، وبعدها اعمل Deploy جديد.'); return; }
+      if(!j.ok){ out('السكريبت شغال بس رجّع خطأ: '+(j.error||'غير معروف')+'. غالبًا التعديل مش متحفظ — احفظ الكود واعمل Deploy جديد.'); return; }
+      var c=j.config;
+      if(!c || !Array.isArray(c.reps) || !c.reps.length){
+        out('السكريبت شغال ✓ بس لسه مفيش إعدادات جواه. اضغط «ارفع الإعدادات للشيت»، وبعدها ابعت لينك الفريق للمناديب.');
+        return;
+      }
+      var total=0;
+      c.reps.forEach(function(r){ total += (r.d||[]).length + (r.a||[]).length + (r.p||[]).length; });
+      out('تمام ✓ السكريبت شغال، والشيت فيه '+c.reps.length+' مندوب و'+total+' اسم. جاهز للمناديب.');
+    })
+    .catch(function(){
+      out('مش عارف يوصل للسكريبت من المتصفح ده. اتأكد إن النت شغال وإن اللينك كامل ومظبوط، وإن التطبيق مفتوح من لينك https.');
+    });
+}
 function renderMgrHeader(){
   var t=$('mgrTitle'); if(t) t.textContent='متابعة الفريق'+(CFG&&CFG.team?' · '+CFG.team:'');
   var l=$('mgrLine'); if(l) l.textContent = CFG && CFG.mgr ? (CFG.mgr+' · المدير') : 'إعداد الفريق';
@@ -1211,6 +1251,16 @@ function mgrWiring(){
     if(v.indexOf('http')!==0){ toast('اللينك لازم يبدأ بـ https'); return; }
     EXEC=v; lsSet(LS_EXEC,v);
     cfgPush(); renderTeamLink(); toast('اتحفظ ✓');
+  });
+  on('mgrTest','click',function(){
+    var v=(($('mgrUrl')||{}).value||'').trim() || EXEC;
+    testConn(v, mgrState);
+  });
+  on('sTest','click',function(){
+    var v=(($('sExec')||{}).value||'').trim();
+    var st=$('sExecState');
+    if(st){ st.style.display='block'; st.textContent='—'; }
+    testConn(v, function(m){ if(st) st.textContent=m; else toast(m); });
   });
   on('mgrPush','click',function(){ cfgPush(); toast('بيرفع الإعدادات...'); });
   on('copyTeamLink','click',function(){ copyText(teamLinkUrl()); });
