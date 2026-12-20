@@ -1127,7 +1127,7 @@ function testConn(url, out){
   var u = String(url||'').trim();
   if(!u){ out('الصق لينك السكريبت الأول — هو اللي بينتهي بـ /exec.'); return; }
   if(u.indexOf('http')!==0){ out('اللينك لازم يبدأ بـ https:// — انسخه من نافذة الـ Deploy زي ما هو.'); return; }
-  if(u.indexOf('/exec')<0){ out('اللينك ده مش لينك Web app. اللي محتاجه هو اللي بينتهي بـ /exec (مش /dev).'); return; }
+  if(/\/dev(\b|$|\?)/.test(u)){ out('اللينك ده بتاع /dev (نسخة التجربة). اللي محتاجه هو لينك الـ Web app اللي بينتهي بـ /exec — هتلاقيه في نفس نافذة الـ Deploy تحت اسم Web app URL.'); return; }
   out('بختبر الاتصال...');
   fetch(u + (u.indexOf('?')>=0?'&':'?') + 'config=1')
     .then(function(r){
